@@ -67,3 +67,97 @@ function numDecodingsSpaceOptimal(s) {
   }
   return second
 }
+
+// Recursion, take one digit or take two digit from each index i
+// T O(2^n), S O(n)
+function numDecodingsRecur(s) {
+  const dfs = (i) => {
+    if (i === s.length) return 1
+    if (s[i] === '0') return 0
+    let res = dfs(i + 1)
+    if (i < s.length - 1) {
+      if (s[i] === '1' || (s[i] === '2' && s[i + 1] < '7')) {
+        res += dfs(i + 2)
+      }
+    }
+    return res
+  }
+  return dfs(0)
+}
+
+// Recursion optimize with dp memoization (Top-Down)
+// T O(n), S O(n)
+function numDecodingsRecurDp(s) {
+  const dp = new Map()
+  const n = s.length
+  dp.set(n, 1)
+
+  const dfs = (i) => {
+    if (dp.has(i)) {
+      return dp.get(i)
+    }
+    if (s[i] === '0') {
+      return 0
+    }
+    let res = dfs(i + 1)
+    if (i < n - 1) {
+      if (s[i] === '1' || (s[i] === '2' && s[i + 1] < '7')) {
+        res += dfs(i + 2)
+      }
+    }
+    dp.set(i, res)
+    return res
+  }
+
+  return dfs(0)
+}
+
+// Iterative, DP, bottom-up
+// T O(n), S O(n)
+function numDecodingsIterativeDp(s) {
+  const n = s.length
+  const dp = Array(n).fill(0)
+  dp[n] = 1
+  for (let i = n - 1; i >= 0; i--) {
+    if (s[i] === '0') {
+      dp[i] = 0
+    } else {
+      dp[i] = dp[i + 1]
+      if (
+        i < n - 1 &&
+        (s[i] === '1' ||
+          (s[i] === '2' && s[i + 1] < '7'))
+      ) {
+        dp[i] += dp[i + 2]
+      }
+    }
+  }
+  return dp[0]
+}
+
+// Iterative, DP, bottom-up with Space optimal
+// T O(n), S O(1)
+function numDecodingsIterativeDpSpaceOptimal(s) {
+  const n = s.length
+  let dp1 = 1
+  let dp2 = 0
+  let dp = 0
+  for (let i = n - 1; i >= 0; i--) {
+    if (s[i] === '0') {
+      dp = 0
+    } else {
+      dp = dp1
+      if (
+        i < n - 1 &&
+        (s[i] === '1' ||
+          (s[i] === '2' && s[i + 1] < '7'))
+      ) {
+        dp += dp2
+      }
+    }
+    dp2 = dp1
+    dp1 = dp
+    dp = 0
+  }
+  return dp1
+}
